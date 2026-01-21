@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Vue 3 源码调试页面</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      padding: 20px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+    }
+    .container {
+      max-width: 800px;
+      margin: 0 auto;
+    }
+    h1 {
+      color: white;
+      text-align: center;
+      margin-bottom: 20px;
+      text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+    }
+    .card {
+      background: white;
+      border-radius: 12px;
+      padding: 24px;
+      margin-bottom: 20px;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+    }
+    .card h2 {
+      color: #42b883;
+      margin-bottom: 16px;
+      font-size: 18px;
+    }
+    .card p {
+      color: #666;
+      margin-bottom: 12px;
+      line-height: 1.6;
+    }
+    button {
+      background: #42b883;
+      color: white;
+      border: none;
+      padding: 12px 24px;
+      border-radius: 8px;
+      font-size: 16px;
+      cursor: pointer;
+      transition: all 0.3s;
+      margin: 4px;
+    }
+    button:hover {
+      background: #33a06f;
+      transform: translateY(-2px);
+    }
+    .result {
+      background: #f8f9fa;
+      padding: 16px;
+      border-radius: 8px;
+      margin-top: 16px;
+      font-family: Monaco, monospace;
+      font-size: 14px;
+    }
+    .tip {
+      background: #fff3cd;
+      border-left: 4px solid #ffc107;
+      padding: 12px 16px;
+      margin-top: 16px;
+      border-radius: 0 8px 8px 0;
+    }
+    .tip strong {
+      color: #856404;
+    }
+    input {
+      padding: 10px;
+      border: 2px solid #e0e0e0;
+      border-radius: 8px;
+      font-size: 16px;
+      width: 200px;
+      margin-right: 8px;
+    }
+    input:focus {
+      outline: none;
+      border-color: #42b883;
+    }
+    ul {
+      padding-left: 20px;
+    }
+    li {
+      margin: 8px 0;
+      color: #555;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🔬 Vue 3 源码调试实验室</h1>
+
+    <div id="app">
+      <!-- 示例 1: 响应式系统 -->
+      <div class="card">
+        <h2>📦 示例 1: 响应式系统 (reactive & ref)</h2>
+        <p>点击按钮，在浏览器 DevTools 中打断点观察响应式原理</p>
+        <p>计数器: <strong>{{ count }}</strong></p>
+        <p>双倍值 (computed): <strong>{{ double }}</strong></p>
+        <button @click="increment">count++</button>
+        <button @click="decrement">count--</button>
+        <button @click="reset">重置</button>
+        <div class="tip">
+          <strong>💡 调试提示:</strong> 在 DevTools Sources 面板搜索 <code>reactive.ts</code> 或 <code>ref.ts</code>，
+          在 <code>createReactiveObject</code> 函数处打断点
+        </div>
+      </div>
+
+      <!-- 示例 2: 组件渲染 -->
+      <div class="card">
+        <h2>🎨 示例 2: 虚拟 DOM & 渲染</h2>
+        <p>输入内容，观察 v-model 和渲染过程</p>
+        <input v-model="message" placeholder="输入一些文字...">
+        <p>你输入的是: <strong>{{ message }}</strong></p>
+        <div class="tip">
+          <strong>💡 调试提示:</strong> 搜索 <code>renderer.ts</code>，在 <code>patch</code> 函数处打断点，
+          观察 VNode diff 过程
+        </div>
+      </div>
+
+      <!-- 示例 3: 列表渲染 -->
+      <div class="card">
+        <h2>📋 示例 3: v-for 列表渲染</h2>
+        <p>添加/删除项目，观察 diff 算法</p>
+        <input v-model="newItem" placeholder="新项目名称" @keyup.enter="addItem">
+        <button @click="addItem">添加</button>
+        <button @click="shuffleItems">打乱顺序</button>
+        <ul>
+          <li v-for="(item, index) in items" :key="item.id">
+            {{ item.name }}
+            <button @click="removeItem(index)" style="padding: 4px 8px; font-size: 12px;">删除</button>
+          </li>
+        </ul>
+        <div class="tip">
+          <strong>💡 调试提示:</strong> 在 <code>renderer.ts</code> 的 <code>patchKeyedChildren</code> 函数打断点，
+          观察 Vue 3 的快速 diff 算法
+        </div>
+      </div>
+
+      <!-- 示例 4: 生命周期 -->
+      <div class="card">
+        <h2>🔄 示例 4: 生命周期钩子</h2>
+        <p>切换显示状态，观察 mounted/unmounted</p>
+        <button @click="showChild = !showChild">
+          {{ showChild ? '隐藏' : '显示' }} 子组件
+        </button>
+        <div v-if="showChild" style="margin-top: 12px; padding: 12px; background: #e8f5e9; border-radius: 8px;">
+          🎉 子组件已挂载！（查看控制台）
+        </div>
+        <div class="tip">
+          <strong>💡 调试提示:</strong> 搜索 <code>apiLifecycle.ts</code>，观察生命周期钩子的注册和执行
+        </div>
+      </div>
+
+      <!-- 示例 5: watch -->
+      <div class="card">
+        <h2>👁️ 示例 5: Watch 监听器</h2>
+        <p>修改数值，观察 watch 触发</p>
+        <p>当前值: {{ watchValue }}</p>
+        <button @click="watchValue++">+1</button>
+        <button @click="watchValue += 10">+10</button>
+        <div class="result" v-if="watchLog.length">
+          <div v-for="log in watchLog" :key="log">{{ log }}</div>
+        </div>
+        <div class="tip">
+          <strong>💡 调试提示:</strong> 搜索 <code>watch.ts</code> 或 <code>apiWatch.ts</code>，
+          在 <code>doWatch</code> 函数打断点
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 引入 Vue 3 开发版本（需要先运行 pnpm dev -s） -->
+  <script src="../packages/vue/dist/vue.global.js"></script>
+
+  <script>
+    const { createApp, ref, reactive, computed, watch, onMounted, onUnmounted } = Vue
+
+    createApp({
+      setup() {
+        // ===== 示例 1: 响应式 =====
+        const count = ref(0)
+        const double = computed(() => count.value * 2)
+
+        const increment = () => count.value++
+        const decrement = () => count.value--
+        const reset = () => count.value = 0
+
+        // ===== 示例 2: v-model =====
+        const message = ref('Hello Vue 3!')
+
+        // ===== 示例 3: 列表 =====
+        const items = reactive([
+          { id: 1, name: '学习 reactive' },
+          { id: 2, name: '学习 ref' },
+          { id: 3, name: '学习 computed' },
+        ])
+        const newItem = ref('')
+        let nextId = 4
+
+        const addItem = () => {
+          if (newItem.value.trim()) {
+            items.push({ id: nextId++, name: newItem.value })
+            newItem.value = ''
+          }
+        }
+
+        const removeItem = (index) => {
+          items.splice(index, 1)
+        }
+
+        const shuffleItems = () => {
+          for (let i = items.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [items[i], items[j]] = [items[j], items[i]]
+          }
+        }
+
+        // ===== 示例 4: 生命周期 =====
+        const showChild = ref(true)
+
+        // 模拟子组件的生命周期
+        watch(showChild, (newVal) => {
+          if (newVal) {
+            console.log('🟢 [onMounted] 子组件已挂载')
+          } else {
+            console.log('🔴 [onUnmounted] 子组件已卸载')
+          }
+        })
+
+        // ===== 示例 5: watch =====
+        const watchValue = ref(0)
+        const watchLog = reactive([])
+
+        watch(watchValue, (newVal, oldVal) => {
+          const log = `[${new Date().toLocaleTimeString()}] 值从 ${oldVal} 变为 ${newVal}`
+          watchLog.unshift(log)
+          if (watchLog.length > 5) watchLog.pop()
+          console.log('👁️ [watch 触发]', log)
+        })
+
+        // 页面加载时的日志
+        onMounted(() => {
+          console.log('='.repeat(50))
+          console.log('🚀 Vue 3 源码调试页面已加载！')
+          console.log('💡 提示: 按 F12 打开 DevTools，在 Sources 面板搜索源码文件')
+          console.log('📁 关键文件: reactive.ts, ref.ts, effect.ts, renderer.ts')
+          console.log('='.repeat(50))
+        })
+
+        return {
+          // 示例 1
+          count, double, increment, decrement, reset,
+          // 示例 2
+          message,
+          // 示例 3
+          items, newItem, addItem, removeItem, shuffleItems,
+          // 示例 4
+          showChild,
+          // 示例 5
+          watchValue, watchLog,
+        }
+      }
+    }).mount('#app')
+  </script>
+</body>
+</html>
